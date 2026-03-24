@@ -1,0 +1,72 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
+
+// CONFIG FIREBASE (SUBSTITUIR PELOS SEUS DADOS)
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_DOMINIO",
+  projectId: "SEU_PROJECT_ID",
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+export default function IBodas() {
+  const [casal, setCasal] = useState({ nome: "", slug: "" });
+  const [produtos, setProdutos] = useState([]);
+  const [novoProduto, setNovoProduto] = useState({ nome: "", valor: "", total: "" });
+
+  useEffect(() => {
+    carregarProdutos();
+  }, []);
+
+  async function carregarProdutos() {
+    const querySnapshot = await getDocs(collection(db, "presentes"));
+    const lista = [];
+    querySnapshot.forEach((doc) => {
+      lista.push(doc.data());
+    });
+    setProdutos(lista);
+  }
+
+  async function criarPagina() {
+    await addDoc(collection(db, "casais"), casal);
+    alert("Página criada com sucesso!");
+  }
+
+  async function adicionarPresente() {
+    await addDoc(collection(db, "presentes"), {
+      ...novoProduto,
+      vendidos: 0,
+    });
+    carregarProdutos();
+  }
+
+  function pagar(produto) {
+    // LINK SIMULADO MERCADO PAGO (SUBSTITUIR POR API REAL)
+    window.location.href = `https://www.mercadopago.com.br/checkout?valor=${produto.valor}`;
+  }
+
+  return (
+    <div className="p-6 space-y-10">
+      <header className="text-center">
+        <h1 className="text-4xl font-bold">iBodas</h1>
+        <p>Crie sua página e receba presentes online</p>
+      </header>
+
+      {/* CRIAR CASAL */}
+      <section className="space-y-3">
+        <h2 className="text-2xl font-bold">Criar Página</h2>
+        <Input placeholder="Nome do casal" onChange={(e) => setCasal({ ...casal, nome: e.target.value })} />
+        <Input placeholder="Slug (ana-e-joao)" onChange={(e) => setCasal({ ...casal, slug: e.target.value })} />
+        <Button onClick={criarPagina}>Criar</Button>
+      </section>
+
+      {/* ADICIONAR PRESENTE */}
+      <section className="space-y-3">
+        <h2 className="text-2xl font-bold">Adicionar Presente</h2>
+}
